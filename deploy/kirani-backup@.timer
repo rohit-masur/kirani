@@ -1,0 +1,13 @@
+# Server: back up one copy every night at 03:00 (ADR 0030), e.g. kirani-backup@prod.timer.
+[Unit]
+Description=Nightly Kirani backup of %i
+
+[Timer]
+OnCalendar=*-*-* 03:00
+# A few minutes' spread, so copies don't all dump at the same moment.
+RandomizedDelaySec=10min
+# If the server was off at 03:00, run at the next start instead of skipping the night.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

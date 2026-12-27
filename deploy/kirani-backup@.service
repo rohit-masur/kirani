@@ -1,0 +1,38 @@
+# Server: one nightly backup run of one copy (ADR 0030, 0037). Started by kirani-backup@%i.timer.
+[Unit]
+Description=Kirani backup of %i (database and receipt photos)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=kirani_%i
+Group=kirani_%i
+EnvironmentFile=/etc/kirani/%i.env
+Environment=KIRANI_BACKUP_DIR=/var/backups/kirani/%i
+Environment=KIRANI_PHOTO_DIR=/var/lib/kirani/%i/receipts
+ExecStart=/opt/kirani/%i/deploy/backup.sh
+# The only folder it may write to.
+ReadWritePaths=/var/backups/kirani/%i
+RestrictAddressFamilies=AF_UNIX
+# Limit what the service can touch if it is ever compromised (review finding 9): the whole system
+# is read-only except its own folders, no devices, kernel settings or privilege changes, and only
+# the system calls and network types an ordinary service needs. Check: systemd-analyze security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077

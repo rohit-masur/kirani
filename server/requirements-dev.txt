@@ -1,0 +1,10 @@
+-r requirements.txt
+# The bot's packages too, so the bot's tests run on the Mac (ADR 0035). Its pins also set httpx,
+# which FastAPI's TestClient uses: python-telegram-bot 22.8 needs httpx < 0.29.
+-r ../bot/requirements.txt
+pytest==9.2.0
+# Lint and formatting, dev only (ADR 0036).
+ruff==0.17.7
+# Coverage and the known-vulnerability check, dev only (ADR 0036).
+pytest-cov==7.1.0
+pip-audit==2.10.1

@@ -1,0 +1,46 @@
+# Server: one copy of the Kirani API and its worker, e.g. kirani-server@prod (ADR 0037).
+# %i is the copy's name. Installed by deploy.sh.
+[Unit]
+Description=Kirani API server (%i)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=kirani_%i
+Group=kirani_%i
+# KIRANI_PORT, the database and the API token for this copy.
+EnvironmentFile=/etc/kirani/%i.env
+Environment=PYTHONPATH=/opt/kirani/%i/server
+Environment=KIRANI_PHOTO_DIR=/var/lib/kirani/%i/receipts
+# 0.0.0.0 so the Pi can reach it; ufw allows only the Pi's IP on each copy's port.
+ExecStart=/opt/kirani/%i/venv/bin/uvicorn kirani_server.app:main_app --factory --host 0.0.0.0 --port ${KIRANI_PORT}
+Restart=on-failure
+RestartSec=5
+# Receipt photos (ADR 0020): systemd creates /var/lib/kirani/%i/receipts, owned by the copy's user.
+StateDirectory=kirani/%i kirani/%i/receipts
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Limit what the service can touch if it is ever compromised (review finding 9): the whole system
+# is read-only except its own folders, no devices, kernel settings or privilege changes, and only
+# the system calls and network types an ordinary service needs. Check: systemd-analyze security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

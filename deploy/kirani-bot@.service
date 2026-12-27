@@ -1,0 +1,44 @@
+# Pi: one copy's Telegram bot, e.g. kirani-bot@prod (ADR 0037). Installed by deploy.sh.
+[Unit]
+Description=Kirani Telegram bot (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kirani_%i
+Group=kirani_%i
+# This copy's bot token, server address and port, API token and allowed Telegram ids.
+EnvironmentFile=/etc/kirani/%i.env
+Environment=PYTHONPATH=/opt/kirani/%i/bot
+Environment=KIRANI_BACKLOG_PATH=/var/lib/kirani-bot/%i/backlog.sqlite3
+ExecStart=/opt/kirani/%i/venv/bin/python -m kirani_bot.main
+# The backlog (ADR 0028): systemd creates /var/lib/kirani-bot/%i, owned by the copy's user.
+StateDirectory=kirani-bot/%i
+Restart=on-failure
+RestartSec=5
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Limit what the service can touch if it is ever compromised (review finding 9): the whole system
+# is read-only except its own folders, no devices, kernel settings or privilege changes, and only
+# the system calls and network types an ordinary service needs. Check: systemd-analyze security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

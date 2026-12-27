@@ -1,0 +1,26 @@
+# Dependabot (ADR 0036): once a week, GitHub opens a pull request for packages or Actions steps with
+# a newer version. The Tests and Checks runs on that PR show whether it's safe. Nothing updates by
+# itself: each PR is reviewed and merged like any other.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directories: ["/server", "/bot"]
+    schedule:
+      interval: weekly
+    # One PR a week for all small (minor and patch) updates, so psycopg and psycopg-binary, which must
+    # stay the same version, move together. A major version still gets its own PR.
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # python-telegram-bot 22.8 (the newest) needs httpx below 0.29. Remove when it allows newer.
+      - dependency-name: httpx
+        versions: [">=0.29"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
