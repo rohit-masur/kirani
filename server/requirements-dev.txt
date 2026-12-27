@@ -4,7 +4,7 @@
 -r ../bot/requirements.txt
 pytest==9.2.0
 # Lint and formatting, dev only (ADR 0036).
-ruff==0.17.7
+ruff==0.17.8
 # Coverage and the known-vulnerability check, dev only (ADR 0036).
 pytest-cov==7.1.0
 pip-audit==2.10.1
